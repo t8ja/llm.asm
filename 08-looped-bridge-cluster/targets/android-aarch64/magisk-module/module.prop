@@ -1,0 +1,6 @@
+id=loopbridge-node
+name=loopbridge AArch64 Edge Shard Worker (Opt-In)
+version=v0.1.0
+versionCode=1
+author=t8ja
+description=Universal zero-libc AArch64 NEON loopbridge binary & opt-in heterogeneous cluster worker for rooted ARM64 Android/LineageOS devices. Stays completely dormant unless /data/adb/loopbridge/enabled exists.

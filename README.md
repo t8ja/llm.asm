@@ -22,6 +22,9 @@ Boots straight onto an RTX 3090 from UEFI with **zero Linux, zero CUDA, zero NVI
 
 </div>
 
+> [!NOTE]
+> **Fork Exploration (`t8ja/llm.asm`):** This fork leaves upstream `00`–`07` untouched and adds [`08-looped-bridge-cluster/`](08-looped-bridge-cluster/) (`loopbridge`) to share experimental ideas with `@alesha-pro` and interested readers: looped-transformer runtime depth scaling (`K=1/2/4`, constant last-loop KV, 2-stream mHC), Restart-Test `PROT_READ` + `.optpatch` delta overlays, Plato's Key / Whitened Procrustes / RISE RSV cross-model latent bridging (`OPTBRDG1`), heterogeneous `x86-64 ↔ AArch64` TCP pipeline sharding, a 14 KB Ring-0 OS, and an MCP control server.
+
 ---
 
 ## Beyond the OS: Self-Evolving Bare-Metal AI
@@ -188,6 +191,7 @@ Beyond the flagship bare-metal GPU OS, `llm.asm` spans seven zero-bloat low-leve
 | [`04-ring1-kernel-surgeon/`](04-ring1-kernel-surgeon/) | **Ring `-1` AMD SVM Kernel Surgeon** | **75.4 KB** (`75,424 B`) NASM + freestanding zero-libc C | Type-1 hypervisor running `MiniCPM5-2B` across 24 NPT-isolated LAPIC cores to live-patch Linux Ring-0 `#PF`/`#DE`/`#UD` faults (`97.54%` pass@1, `0%` dangerous) |
 | [`05-ebpf-jev/`](05-ebpf-jev/) | **Linux `6.12` eBPF LSM Recurrent Guard** | **21.3 KB** (`21,280 B`) INT8 RNN in eBPF C | `5.65 µs` median hook latency, `0` floats, `21,457` verified insns, `500/500` `0-LSB` parity, `h[32]` across `fork`/`exec`, atomic weight hot-swap |
 | [`06-zero-app-os/`](06-zero-app-os/) | **Zero-App Ephemeral CPU OS** | **116 KB** (`119,256 B`, `19,363` lines NASM) | `0` preinstalled apps, `0` C, `0 GB` disk: `MiniCPM5-2B` generates x86-64 games (`uasm.asm`) into a Ring-3 `W^X/NX` sandbox + Ring-0 `#PF`/`#UD` self-healing ([ISO & weights](https://huggingface.co/alesha-pro/I-Deleted-Linux-ZeroApp-2B)) |
+| [`08-looped-bridge-cluster/`](08-looped-bridge-cluster/) | **Looped-Depth ASM, Plato's Key Bridge & Heterogeneous Cluster** *(fork ideas)* | **8.8 KB** x86-64 + **4.7 KB** AArch64 + **14 KB** Ring-0 OS + `#![forbid(unsafe_code)]` Rust CLI/MCP | Runtime `K=1/2/4` looped-transformer scaling with constant last-loop KV & 2-stream mHC, `PROT_READ` + `.optpatch` Restart-Test gate, Plato's Key / Whitened Procrustes / RISE RSV (`OPTBRDG1`) cross-model bridging, live `x86-64 ↔ AArch64` TCP sharding, raw-TTY Ring-0 COM1 console, and 9 MCP tools |
 | [`shared/`](shared/) | **Shared x86-64 Assembly Core** | `12,323` lines across 14 NASM files | Reusable `math.asm`, `matmul.asm`, `matmul_sse2.asm`, `transformer.asm`, `tokenizer.asm`, `pretok.asm`, `threads.asm`, `usb2ps2.asm`, `ctxshift.asm`, and `syscalls.asm` |
 | [`scripts/`](scripts/) & [`tests/`](tests/) | **Tooling, Exporters & QA Harnesses** | Python + Shell + C++ reference | `.asmbin` exporters, ISO/UEFI image builders, ISA profile checks (`check_isa.py`), differential parity & benchmark suites |
 

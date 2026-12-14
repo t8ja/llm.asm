@@ -1,0 +1,28 @@
+[package]
+name = "loopbridge"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+authors = ["t8ja"]
+description = "loopbridge (llm.asm 08-looped-bridge-cluster) — Experimental ideas for llm.asm: zero-libc x86-64 AVX2 + AArch64 NEON looped-transformer kernels, Restart-Test delta patches, Plato's Key cross-model latent bridging, heterogeneous TCP clustering, bare-metal Ring-0 OS, and MCP control."
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/t8ja/llm.asm"
+
+[[bin]]
+name = "loopbridge"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysopt = { git = "https://github.com/t8ja/sysopt", tag = "v0.1.0" }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

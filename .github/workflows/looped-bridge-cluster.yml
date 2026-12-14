@@ -1,0 +1,70 @@
+name: 08-looped-bridge-cluster CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "08-looped-bridge-cluster/**"
+      - ".github/workflows/looped-bridge-cluster.yml"
+  pull_request:
+    paths:
+      - "08-looped-bridge-cluster/**"
+      - ".github/workflows/looped-bridge-cluster.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: loopbridge-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: loopbridge (Ring-0 OS + x86-64/AArch64 ASM + Bridge + Cluster)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install binutils, AArch64 cross-toolchain & QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            binutils binutils-aarch64-linux-gnu qemu-system-x86 qemu-user python3
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry & target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            08-looped-bridge-cluster/target
+          key: loopbridge-${{ runner.os }}-${{ hashFiles('08-looped-bridge-cluster/Cargo.toml') }}
+          restore-keys: |
+            loopbridge-${{ runner.os }}-
+
+      - name: Audit shell scripts
+        run: |
+          bash -n 08-looped-bridge-cluster/targets/android-aarch64/deploy-adb.sh
+          sh -n 08-looped-bridge-cluster/targets/android-aarch64/magisk-module/service.sh
+
+      - name: Build & verify 14 KB Ring-0 OS in QEMU (automated selftest + interactive raw PTY)
+        run: make -C 08-looped-bridge-cluster/os clean test-qemu
+
+      - name: Build & verify zero-libc x86-64 AVX2 + AArch64 NEON ASM kernels & cross-arch parity
+        run: make -C 08-looped-bridge-cluster/asm clean test
+
+      - name: Check Rust formatting
+        run: cargo fmt --manifest-path 08-looped-bridge-cluster/Cargo.toml --all -- --check
+
+      - name: Run Clippy (-D warnings)
+        run: cargo clippy --manifest-path 08-looped-bridge-cluster/Cargo.toml --all-targets -- -D warnings
+
+      - name: Run unit & end-to-end integration tests (TCP cluster, bridged hops, PTY CLI, MCP, HTTP)
+        run: cargo test --manifest-path 08-looped-bridge-cluster/Cargo.toml --all-targets

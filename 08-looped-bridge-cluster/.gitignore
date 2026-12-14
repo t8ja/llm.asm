@@ -1,0 +1,15 @@
+/target
+Cargo.lock
+__pycache__/
+*.py[cod]
+asm/loopbridge-asm
+asm/loopbridge-asm-a64
+asm/*.o
+os/loopbridge-os.elf
+os/*.o
+os/*.elf
+*.optloop
+*.optpatch
+*.optbridge
+*.state
+*.tmp
